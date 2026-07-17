@@ -154,8 +154,52 @@ function convertTime(timestamp){
 }
 
 
-window.addEventListener("load",()=>{
+function getCurrentLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                console.log(position);
 
-    getWeather("Gujranwala");
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
 
-});
+                console.log(lat, lon);
+
+                getWeatherByCoords(lat, lon);
+            },
+            (error) => {
+                console.log(error);
+                getWeather("Gujranwala");
+            }
+        );
+    } else {
+        alert("Geolocation is not supported.");
+    }
+}
+
+async function getWeatherByCoords(lat, lon) {
+    try {
+        showLoading();
+
+        const url = `${BASE_URL}?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch weather data.");
+        }
+
+        const data = await response.json();
+
+        displayWeather(data);
+    } catch (err) {
+        console.error(err);
+        alert("Unable to fetch weather data.");
+    } finally {
+        hideLoading();
+    }
+}
+    window.addEventListener("load",()=>{
+    getCurrentLocation();
+    })
+
